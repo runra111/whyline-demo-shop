@@ -1,0 +1,15 @@
+{
+  "name": "whyline-demo-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Northwind Shop: a small fictional tea and coffee shop, the demo project for WhyLine",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test \"test/*.test.js\""
+  }
+}
