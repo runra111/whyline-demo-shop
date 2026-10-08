@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { findProducts } from './catalog.js';
 
 const publicDir = fileURLToPath(new URL('../public', import.meta.url));
 
@@ -9,6 +10,8 @@ export function createApp() {
   app.use(express.static(publicDir));
 
   app.get('/health', (req, res) => res.json({ ok: true }));
+
+  app.get('/api/products', (req, res) => res.json(findProducts()));
 
   return app;
 }
