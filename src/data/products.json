@@ -1,0 +1,72 @@
+[
+  {
+    "id": "sencha-uji",
+    "name": "Sencha",
+    "kind": "tea",
+    "origin": "Japan",
+    "price": 3900
+  },
+  {
+    "id": "assam-breakfast",
+    "name": "Breakfast Assam",
+    "kind": "tea",
+    "origin": "India",
+    "price": 2700
+  },
+  {
+    "id": "darjeeling-first",
+    "name": "First Flush Darjeeling",
+    "kind": "tea",
+    "origin": "India",
+    "price": 5200
+  },
+  {
+    "id": "ceylon-earl",
+    "name": "Earl Grey",
+    "kind": "tea",
+    "origin": "Sri Lanka",
+    "price": 2900
+  },
+  {
+    "id": "oolong-alishan",
+    "name": "Alishan Oolong",
+    "kind": "tea",
+    "origin": "Taiwan",
+    "price": 6400
+  },
+  {
+    "id": "yirgacheffe",
+    "name": "Yirgacheffe",
+    "kind": "coffee",
+    "origin": "Ethiopia",
+    "price": 5600
+  },
+  {
+    "id": "huila",
+    "name": "Huila",
+    "kind": "coffee",
+    "origin": "Colombia",
+    "price": 4800
+  },
+  {
+    "id": "antigua",
+    "name": "Antigua",
+    "kind": "coffee",
+    "origin": "Guatemala",
+    "price": 5100
+  },
+  {
+    "id": "santos",
+    "name": "Santos",
+    "kind": "coffee",
+    "origin": "Brazil",
+    "price": 3800
+  },
+  {
+    "id": "kenya-aa",
+    "name": "Nyeri AA",
+    "kind": "coffee",
+    "origin": "Kenya",
+    "price": 6100
+  }
+]
