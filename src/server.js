@@ -11,7 +11,9 @@ export function createApp() {
 
   app.get('/health', (req, res) => res.json({ ok: true }));
 
-  app.get('/api/products', (req, res) => res.json(findProducts()));
+  app.get('/api/products', (req, res) => {
+    res.json(findProducts(String(req.query.q ?? '')));
+  });
 
   return app;
 }
