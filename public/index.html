@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Northwind Shop</title>
     <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/catalog.js"></script>
   </head>
   <body>
     <header>
@@ -13,7 +14,8 @@
     </header>
     <main>
       <h1>Tea and coffee from small farms</h1>
-      <p class="muted">Opening soon.</p>
+      <input id="search" type="search" placeholder="Search by name or origin" aria-label="Search" />
+      <ul id="products" class="products"></ul>
     </main>
   </body>
 </html>
