@@ -84,6 +84,20 @@ select {
   background: #fff;
 }
 
+.lines {
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
 .muted {
   color: var(--muted);
 }
