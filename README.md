@@ -1,6 +1,6 @@
 # Northwind Shop
 
-A small online shop for tea and cofee, written in Node.js and Express.
+A small online shop for tea and coffee, written in Node.js and Express.
 
 > **This is a demo project.** It exists to show [WhyLine](https://github.com/runra111/whyline), an
 > Atlassian Forge app. The company, the people, the PayCore payment provider and all numbers are
