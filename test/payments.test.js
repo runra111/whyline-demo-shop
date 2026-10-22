@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { chargeOrder } from '../src/payments/paycore.js';
+
+const order = { id: 'order-1', total: 3900, card: 'tok_ok' };
+
+const answer = (status, body = {}) => Response.json(body, { status });
+
+// Plays the given answers in turn and records the requests. The last answer repeats.
+function fakePayCore(...answers) {
+  const calls = [];
+  const request = async (url, options) => {
+    calls.push({ url, ...options });
+    const next = answers[Math.min(calls.length, answers.length) - 1];
+    if (next instanceof Error) throw next;
+    return next.clone();
+  };
+  return { calls, request };
+}
+
+test('a charge sends the total in KZT', async () => {
+  const { calls, request } = fakePayCore(answer(201, { id: 'ch_1' }));
+  assert.deepEqual(await chargeOrder(order, { request }), { id: 'ch_1' });
+  assert.deepEqual(JSON.parse(calls[0].body), {
+    amount: 3900,
+    currency: 'KZT',
+    card: 'tok_ok',
+    reference: 'order-1',
+  });
+});
+
+test('a decline carries its code', async () => {
+  const { request } = fakePayCore(answer(402, { decline_code: 'insufficient_funds' }));
+  await assert.rejects(chargeOrder(order, { request }), {
+    status: 402,
+    declineCode: 'insufficient_funds',
+  });
+});
