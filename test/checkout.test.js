@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { PayCoreError } from '../src/payments/paycore.js';
+import { createApp } from '../src/server.js';
+import { listen } from './helpers.js';
+
+const cart = {
+  items: [{ id: 'sencha-uji', quantity: 2 }],
+  email: 'buyer@example.com',
+  card: 'tok_ok',
+};
+
+async function checkout(t, body, options) {
+  const url = await listen(t, createApp(options));
+  const response = await fetch(`${url}/api/checkout`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+test('checkout charges the price from the catalog', async (t) => {
+  const charged = [];
+  const charge = async (order) => {
+    charged.push(order);
+    return { id: 'ch_1' };
+  };
+  const result = await checkout(t, cart, { charge });
+  assert.equal(result.status, 201);
+  assert.equal(result.body.total, 7800);
+  assert.equal(charged[0].total, 7800);
+});
+
+test('checkout refuses a wrong email before charging', async (t) => {
+  const charge = () => assert.fail('must not charge');
+  const result = await checkout(t, { ...cart, email: 'buyer' }, { charge });
+  assert.equal(result.status, 400);
+});
+
+test('a payment error does not leak details', async (t) => {
+  const charge = async () => {
+    throw new PayCoreError('PayCore answered 503', { status: 503 });
+  };
+  const result = await checkout(t, cart, { charge });
+  assert.equal(result.status, 502);
+  assert.doesNotMatch(result.body.error, /PayCore|503/);
+});
