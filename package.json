@@ -11,6 +11,7 @@
   "scripts": {
     "lint": "eslint . && prettier --check .",
     "start": "node src/server.js",
+    "paycore": "node scripts/fake-paycore.js",
     "test": "node --test \"test/*.test.js\""
   },
   "devDependencies": {

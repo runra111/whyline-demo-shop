@@ -10,7 +10,9 @@ A small online shop for tea and coffee, written in Node.js and Express.
 
 ```bash
 npm install
+npm run paycore   # a local stand-in for PayCore, in its own terminal
 npm start
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. No real payment is ever made: the checkout page offers test cards
+only.
