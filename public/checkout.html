@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout | Northwind Shop</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/checkout.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">Northwind Shop</a>
+      <a href="/cart.html">Cart</a>
+    </header>
+    <main>
+      <h1>Checkout</h1>
+      <form id="checkout" class="form">
+        <label>Email <input name="email" type="email" required /></label>
+        <label>
+          Test card
+          <select name="card">
+            <option value="tok_ok">Payment goes through</option>
+            <option value="tok_insufficient_funds">Declined: insufficient funds</option>
+          </select>
+        </label>
+        <p id="total"></p>
+        <button>Pay</button>
+        <p id="message" class="error" role="alert"></p>
+      </form>
+    </main>
+  </body>
+</html>

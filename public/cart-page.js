@@ -4,6 +4,7 @@ import { el, formatPrice } from './format.js';
 
 const list = document.querySelector('#lines');
 const total = document.querySelector('#total');
+const toCheckout = document.querySelector('#to-checkout');
 
 function row(line) {
   const item = el('li');
@@ -22,6 +23,7 @@ function row(line) {
 
 async function show() {
   const items = readCart();
+  toCheckout.hidden = !items.length;
   if (!items.length) {
     list.replaceChildren(el('li', 'Your cart is empty.', 'muted'));
     total.textContent = '';
