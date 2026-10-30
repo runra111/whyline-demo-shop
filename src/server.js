@@ -3,9 +3,17 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { priceCart } from './cart.js';
 import { findProducts } from './catalog.js';
+import { discountFor } from './discounts.js';
 import { chargeOrder, PayCoreError } from './payments/paycore.js';
 
 const publicDir = fileURLToPath(new URL('../public', import.meta.url));
+
+// The discount is always recalculated here. The total in the browser is display only.
+function priceOrder({ items, code } = {}) {
+  const { lines, subtotal } = priceCart(items);
+  const discount = discountFor(code, subtotal);
+  return { lines, subtotal, discount, total: subtotal - discount };
+}
 
 export function createApp({ charge = chargeOrder } = {}) {
   const app = express();
@@ -18,13 +26,13 @@ export function createApp({ charge = chargeOrder } = {}) {
     res.json(findProducts(String(req.query.q ?? '')));
   });
 
-  app.post('/api/cart/price', (req, res) => res.json(priceCart(req.body?.items)));
+  app.post('/api/cart/price', (req, res) => res.json(priceOrder(req.body)));
 
   app.post('/api/checkout', async (req, res) => {
-    const { items, email, card } = req.body ?? {};
+    const { email, card } = req.body ?? {};
     if (!/^\S+@\S+$/.test(email ?? '')) throw new RangeError('Enter a valid email.');
-    const cart = priceCart(items);
-    const order = { id: randomUUID(), email, card, lines: cart.lines, total: cart.subtotal };
+    const { lines, total } = priceOrder(req.body);
+    const order = { id: randomUUID(), email, card, lines, total };
     const payment = await charge(order);
     res.status(201).json({ orderId: order.id, total: order.total, paymentId: payment.id });
   });

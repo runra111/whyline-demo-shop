@@ -32,6 +32,12 @@ test('checkout charges the price from the catalog', async (t) => {
   assert.equal(charged[0].total, 7800);
 });
 
+test('checkout ignores a total sent by the browser', async (t) => {
+  const charge = async () => ({ id: 'ch_1' });
+  const result = await checkout(t, { ...cart, code: 'FIRSTCUP', total: 1 }, { charge });
+  assert.equal(result.body.total, 7020);
+});
+
 test('checkout refuses a wrong email before charging', async (t) => {
   const charge = () => assert.fail('must not charge');
   const result = await checkout(t, { ...cart, email: 'buyer' }, { charge });
