@@ -10,18 +10,26 @@ const message = document.querySelector('#message');
 const total = document.querySelector('#total');
 
 async function showTotal() {
-  const cart = await post('/api/cart/price', { items: readCart() });
-  total.textContent = `Total: ${formatPrice(cart.subtotal)}`;
+  const code = form.elements.code.value;
+  const order = await post('/api/cart/price', { items: readCart(), code });
+  total.textContent = `Total: ${formatPrice(order.total)}`;
 }
+
+form.elements.code.addEventListener('change', () => {
+  message.textContent = '';
+  showTotal().catch((error) => {
+    message.textContent = error.message;
+  });
+});
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   button.disabled = true;
   message.textContent = '';
-  const { email, card } = Object.fromEntries(new FormData(form));
+  const { email, card, code } = Object.fromEntries(new FormData(form));
   const signal = AbortSignal.timeout(GIVE_UP_AFTER_MS);
   try {
-    await post('/api/checkout', { items: readCart(), email, card }, { signal });
+    await post('/api/checkout', { items: readCart(), email, card, code }, { signal });
     clearCart();
     location.href = '/thanks.html';
   } catch (error) {
