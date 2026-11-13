@@ -1,5 +1,8 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { CURRENCY, PAYCORE_KEY, PAYCORE_URL } from '../config.js';
 
+const MAX_RETRIES = 5;
+const RETRY_DELAY_MS = 1000;
 const REQUEST_TIMEOUT_MS = 2000;
 
 export class PayCoreError extends Error {
@@ -38,6 +41,13 @@ async function sendCharge(order, request) {
   return body;
 }
 
-export async function chargeOrder(order, { request = fetch } = {}) {
-  return sendCharge(order, request);
+export async function chargeOrder(order, { request = fetch, wait = sleep } = {}) {
+  for (let retries = 0; ; retries += 1) {
+    try {
+      return await sendCharge(order, request);
+    } catch (error) {
+      if (retries >= MAX_RETRIES) throw error;
+      await wait(RETRY_DELAY_MS);
+    }
+  }
 }
