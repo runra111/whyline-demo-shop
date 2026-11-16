@@ -41,12 +41,16 @@ async function sendCharge(order, request) {
   return body;
 }
 
-export async function chargeOrder(order, { request = fetch, wait = sleep } = {}) {
+export async function chargeOrder(
+  order,
+  { request = fetch, wait = sleep, log = console.warn } = {},
+) {
   for (let retries = 0; ; retries += 1) {
     try {
       return await sendCharge(order, request);
     } catch (error) {
       if (retries >= MAX_RETRIES) throw error;
+      log(`Payment retry ${retries + 1} for ${order.id}: ${error.message}`);
       await wait(RETRY_DELAY_MS);
     }
   }

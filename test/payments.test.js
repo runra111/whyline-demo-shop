@@ -4,7 +4,7 @@ import { chargeOrder } from '../src/payments/paycore.js';
 
 const order = { id: 'order-1', total: 3900, card: 'tok_ok' };
 
-const noWait = async () => {};
+const quiet = { wait: async () => {}, log: () => {} };
 
 const answer = (status, body = {}) => Response.json(body, { status });
 
@@ -33,7 +33,7 @@ test('a charge sends the total in KZT', async () => {
 
 test('a decline carries its code', async () => {
   const { request } = fakePayCore(answer(402, { decline_code: 'insufficient_funds' }));
-  await assert.rejects(chargeOrder(order, { request, wait: noWait }), {
+  await assert.rejects(chargeOrder(order, { request, ...quiet }), {
     status: 402,
     declineCode: 'insufficient_funds',
   });
@@ -41,12 +41,19 @@ test('a decline carries its code', async () => {
 
 test('a failed charge is retried up to 5 times', async () => {
   const { calls, request } = fakePayCore(answer(503));
-  await assert.rejects(chargeOrder(order, { request, wait: noWait }), { status: 503 });
+  await assert.rejects(chargeOrder(order, { request, ...quiet }), { status: 503 });
   assert.equal(calls.length, 1 + 5);
 });
 
 test('a charge that recovers is returned', async () => {
   const { calls, request } = fakePayCore(answer(503), answer(429), answer(201, { id: 'ch_1' }));
-  assert.deepEqual(await chargeOrder(order, { request, wait: noWait }), { id: 'ch_1' });
+  assert.deepEqual(await chargeOrder(order, { request, ...quiet }), { id: 'ch_1' });
   assert.equal(calls.length, 3);
+});
+
+test('every retry is logged', async () => {
+  const { request } = fakePayCore(answer(503), answer(201, { id: 'ch_1' }));
+  const lines = [];
+  await chargeOrder(order, { request, ...quiet, log: (line) => lines.push(line) });
+  assert.deepEqual(lines, ['Payment retry 1 for order-1: PayCore answered 503']);
 });
