@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { CURRENCY, PAYCORE_KEY, PAYCORE_URL } from '../config.js';
 
-const MAX_RETRIES = 5;
+const MAX_RETRIES = 0;
 const RETRY_DELAY_MS = 1000;
 const REQUEST_TIMEOUT_MS = 2000;
 
