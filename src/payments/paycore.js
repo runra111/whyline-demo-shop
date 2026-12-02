@@ -1,8 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { CURRENCY, PAYCORE_KEY, PAYCORE_URL } from '../config.js';
+import { backoffDelay } from './backoff.js';
 
 const MAX_RETRIES = 0;
-const RETRY_DELAY_MS = 1000;
 const REQUEST_TIMEOUT_MS = 2000;
 
 export class PayCoreError extends Error {
@@ -51,7 +51,7 @@ export async function chargeOrder(
     } catch (error) {
       if (retries >= MAX_RETRIES) throw error;
       log(`Payment retry ${retries + 1} for ${order.id}: ${error.message}`);
-      await wait(RETRY_DELAY_MS);
+      await wait(backoffDelay(retries));
     }
   }
 }
