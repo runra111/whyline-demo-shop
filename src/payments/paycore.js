@@ -2,7 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { CURRENCY, PAYCORE_KEY, PAYCORE_URL } from '../config.js';
 import { backoffDelay } from './backoff.js';
 
-const MAX_RETRIES = 0;
+const MAX_RETRIES = 3;
 const REQUEST_TIMEOUT_MS = 2000;
 
 export class PayCoreError extends Error {
@@ -12,6 +12,11 @@ export class PayCoreError extends Error {
     this.status = status;
     this.declineCode = declineCode;
   }
+}
+
+// Only temporary failures are worth another attempt: no answer, 429 and 5xx.
+export function isRetryable(error) {
+  return error.status === undefined || error.status === 429 || error.status >= 500;
 }
 
 async function sendCharge(order, request) {
@@ -53,7 +58,7 @@ export async function chargeOrder(
     try {
       return await sendCharge(order, request);
     } catch (error) {
-      if (retries >= MAX_RETRIES) throw error;
+      if (retries >= MAX_RETRIES || !isRetryable(error)) throw error;
       log(`Payment retry ${retries + 1} for ${order.id}: ${error.message}`);
       await wait(backoffDelay(retries));
     }

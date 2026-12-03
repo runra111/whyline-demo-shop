@@ -39,8 +39,21 @@ test('a decline carries its code', async () => {
   });
 });
 
-test('a failed charge is not retried', async () => {
+test('a failed charge is retried at most 3 times', async () => {
   const { calls, request } = fakePayCore(answer(503));
   await assert.rejects(chargeOrder(order, { request, ...quiet }), { status: 503 });
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 1 + 3);
+});
+
+test('a charge that recovers is returned', async () => {
+  const { calls, request } = fakePayCore(answer(503), answer(429), answer(201, { id: 'ch_1' }));
+  assert.deepEqual(await chargeOrder(order, { request, ...quiet }), { id: 'ch_1' });
+  assert.equal(calls.length, 3);
+});
+
+test('every retry is logged', async () => {
+  const { request } = fakePayCore(answer(503), answer(201, { id: 'ch_1' }));
+  const lines = [];
+  await chargeOrder(order, { request, ...quiet, log: (line) => lines.push(line) });
+  assert.deepEqual(lines, ['Payment retry 1 for order-1: PayCore answered 503']);
 });
