@@ -5,6 +5,7 @@ import { createApp } from '../src/server.js';
 import { listen } from './helpers.js';
 
 const cart = {
+  orderId: '0b5c1c5e-6f0e-4c7a-9d53-3f1b1d1f7a10',
   items: [{ id: 'sencha-uji', quantity: 2 }],
   email: 'buyer@example.com',
   card: 'tok_ok',
@@ -42,6 +43,12 @@ test('checkout refuses a wrong email before charging', async (t) => {
   const charge = () => assert.fail('must not charge');
   const result = await checkout(t, { ...cart, email: 'buyer' }, { charge });
   assert.equal(result.status, 400);
+});
+
+test('checkout uses the order id from the browser', async (t) => {
+  const charge = async (order) => ({ id: `ch_for_${order.id}` });
+  const result = await checkout(t, cart, { charge });
+  assert.equal(result.body.paymentId, `ch_for_${cart.orderId}`);
 });
 
 test('a payment error does not leak details', async (t) => {

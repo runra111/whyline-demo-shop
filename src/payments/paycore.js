@@ -19,7 +19,11 @@ async function sendCharge(order, request) {
   try {
     response = await request(`${PAYCORE_URL}/charges`, {
       method: 'POST',
-      headers: { authorization: `Bearer ${PAYCORE_KEY}`, 'content-type': 'application/json' },
+      headers: {
+        authorization: `Bearer ${PAYCORE_KEY}`,
+        'content-type': 'application/json',
+        'idempotency-key': order.id,
+      },
       body: JSON.stringify({
         amount: order.total,
         currency: CURRENCY,

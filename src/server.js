@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { priceCart } from './cart.js';
@@ -6,6 +5,7 @@ import { findProducts } from './catalog.js';
 import { discountFor } from './discounts.js';
 import { chargeOrder, PayCoreError } from './payments/paycore.js';
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const publicDir = fileURLToPath(new URL('../public', import.meta.url));
 
 // The discount is always recalculated here. The total in the browser is display only.
@@ -29,10 +29,11 @@ export function createApp({ charge = chargeOrder } = {}) {
   app.post('/api/cart/price', (req, res) => res.json(priceOrder(req.body)));
 
   app.post('/api/checkout', async (req, res) => {
-    const { email, card } = req.body ?? {};
+    const { orderId, email, card } = req.body ?? {};
+    if (!UUID.test(orderId ?? '')) throw new RangeError('The order id is missing.');
     if (!/^\S+@\S+$/.test(email ?? '')) throw new RangeError('Enter a valid email.');
     const { lines, total } = priceOrder(req.body);
-    const order = { id: randomUUID(), email, card, lines, total };
+    const order = { id: orderId, email, card, lines, total };
     const payment = await charge(order);
     res.status(201).json({ orderId: order.id, total: order.total, paymentId: payment.id });
   });
