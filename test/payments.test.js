@@ -57,3 +57,27 @@ test('every retry is logged', async () => {
   await chargeOrder(order, { request, ...quiet, log: (line) => lines.push(line) });
   assert.deepEqual(lines, ['Payment retry 1 for order-1: PayCore answered 503']);
 });
+
+test('every attempt sends the order id as the idempotency key', async () => {
+  const { calls, request } = fakePayCore(answer(503));
+  await assert.rejects(chargeOrder(order, { request, ...quiet }));
+  assert.deepEqual(
+    calls.map((call) => call.headers['idempotency-key']),
+    ['order-1', 'order-1', 'order-1', 'order-1'],
+  );
+});
+
+test('no answer from PayCore is retried', async () => {
+  const { calls, request } = fakePayCore(
+    new TypeError('fetch failed'),
+    answer(201, { id: 'ch_1' }),
+  );
+  await chargeOrder(order, { request, ...quiet });
+  assert.equal(calls.length, 2);
+});
+
+test('a 4xx answer is not retried', async () => {
+  const { calls, request } = fakePayCore(answer(400));
+  await assert.rejects(chargeOrder(order, { request, ...quiet }), { status: 400 });
+  assert.equal(calls.length, 1);
+});
