@@ -12,7 +12,7 @@ const cart = {
 };
 
 async function checkout(t, body, options) {
-  const url = await listen(t, createApp(options));
+  const url = await listen(t, createApp({ send: async () => {}, ...options }));
   const response = await fetch(`${url}/api/checkout`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -51,11 +51,12 @@ test('checkout uses the order id from the browser', async (t) => {
   assert.equal(result.body.paymentId, `ch_for_${cart.orderId}`);
 });
 
-test('a payment error does not leak details', async (t) => {
+test('a failed payment sends no email and leaks no details', async (t) => {
   const charge = async () => {
     throw new PayCoreError('PayCore answered 503', { status: 503 });
   };
-  const result = await checkout(t, cart, { charge });
+  const send = () => assert.fail('must not send');
+  const result = await checkout(t, cart, { charge, send });
   assert.equal(result.status, 502);
   assert.doesNotMatch(result.body.error, /PayCore|503/);
 });

@@ -3,6 +3,7 @@ import express from 'express';
 import { priceCart } from './cart.js';
 import { findProducts } from './catalog.js';
 import { discountFor } from './discounts.js';
+import { confirmationEmail, sendEmail } from './emails.js';
 import { chargeOrder, PayCoreError } from './payments/paycore.js';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -15,7 +16,7 @@ function priceOrder({ items, code } = {}) {
   return { lines, subtotal, discount, total: subtotal - discount };
 }
 
-export function createApp({ charge = chargeOrder } = {}) {
+export function createApp({ charge = chargeOrder, send = sendEmail } = {}) {
   const app = express();
   app.use(express.json());
   app.use(express.static(publicDir));
@@ -35,6 +36,7 @@ export function createApp({ charge = chargeOrder } = {}) {
     const { lines, total } = priceOrder(req.body);
     const order = { id: orderId, email, card, lines, total };
     const payment = await charge(order);
+    await send(confirmationEmail(order));
     res.status(201).json({ orderId: order.id, total: order.total, paymentId: payment.id });
   });
 
