@@ -36,7 +36,8 @@ export function createApp({ charge = chargeOrder, send = sendEmail } = {}) {
     const { lines, total } = priceOrder(req.body);
     const order = { id: orderId, email, card, lines, total };
     const payment = await charge(order);
-    await send(confirmationEmail(order));
+    // The customer has paid, so a mail problem must not turn the answer into an error.
+    await send(confirmationEmail(order)).catch((error) => console.error('Email failed', error));
     res.status(201).json({ orderId: order.id, total: order.total, paymentId: payment.id });
   });
 

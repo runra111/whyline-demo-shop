@@ -51,6 +51,16 @@ test('checkout uses the order id from the browser', async (t) => {
   assert.equal(result.body.paymentId, `ch_for_${cart.orderId}`);
 });
 
+test('a mail problem does not fail a paid order', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const charge = async () => ({ id: 'ch_1' });
+  const send = async () => {
+    throw new Error('mail server is down');
+  };
+  const result = await checkout(t, cart, { charge, send });
+  assert.equal(result.status, 201);
+});
+
 test('a failed payment sends no email and leaks no details', async (t) => {
   const charge = async () => {
     throw new PayCoreError('PayCore answered 503', { status: 503 });
