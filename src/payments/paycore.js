@@ -16,6 +16,7 @@ export class PayCoreError extends Error {
 
 // Only temporary failures are worth another attempt: no answer, 429 and 5xx.
 export function isRetryable(error) {
+  if (error.declineCode) return false;
   return error.status === undefined || error.status === 429 || error.status >= 500;
 }
 

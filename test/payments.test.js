@@ -81,3 +81,11 @@ test('a 4xx answer is not retried', async () => {
   await assert.rejects(chargeOrder(order, { request, ...quiet }), { status: 400 });
   assert.equal(calls.length, 1);
 });
+
+test('a decline is never retried, whatever its status', async () => {
+  for (const status of [402, 503]) {
+    const { calls, request } = fakePayCore(answer(status, { decline_code: 'issuer_declined' }));
+    await assert.rejects(chargeOrder(order, { request, ...quiet }));
+    assert.equal(calls.length, 1);
+  }
+});
