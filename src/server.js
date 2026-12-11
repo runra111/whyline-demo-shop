@@ -45,6 +45,9 @@ export function createApp({ charge = chargeOrder, send = sendEmail } = {}) {
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     if (error instanceof RangeError) return res.status(400).json({ error: error.message });
+    if (error.declineCode) {
+      return res.status(402).json({ error: 'Your card was declined. Try another card.' });
+    }
     if (error instanceof PayCoreError) {
       return res.status(502).json({ error: 'The payment did not go through. Please try again.' });
     }

@@ -51,6 +51,15 @@ test('checkout uses the order id from the browser', async (t) => {
   assert.equal(result.body.paymentId, `ch_for_${cart.orderId}`);
 });
 
+test('a decline tells the customer what to do', async (t) => {
+  const charge = async () => {
+    throw new PayCoreError('PayCore answered 402', { status: 402, declineCode: 'card_declined' });
+  };
+  const result = await checkout(t, cart, { charge });
+  assert.equal(result.status, 402);
+  assert.match(result.body.error, /Try another card/);
+});
+
 test('a mail problem does not fail a paid order', async (t) => {
   t.mock.method(console, 'error', () => {});
   const charge = async () => ({ id: 'ch_1' });
