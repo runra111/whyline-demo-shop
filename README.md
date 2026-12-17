@@ -19,16 +19,10 @@ only.
 
 Set `FAIL_RATE=0.3` for the stand-in to see payment retries in the shop's log.
 
-## Ask why
+## The reasons behind the code
 
-Open `src/payments/paycore.js`. Why does `MAX_RETRIES` say 3, and can you raise it?
-
-```bash
-git log -L 5,5:src/payments/paycore.js --no-patch --format="%h %s"
-```
-
-The commits name Jira issues, and the issues hold the reason. A coding agent that supports skills finds
-the WhyLine skill in `.claude/skills/whyline` and asks WhyLine through MCP before it changes such a line.
+Commit messages name Jira issues, and the issues hold the reasons. The WhyLine skill for coding agents
+is in `.claude/skills/whyline`.
 
 The Jira issues (`SHOP-1` to `SHOP-15`) and the Confluence pages are on our own demo site, so WhyLine
 installed on your site won't find them. To try it on your data, follow the
